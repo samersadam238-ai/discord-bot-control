@@ -1,49 +1,57 @@
 # Discord Bot Control
 
-A small Express API for controlling multiple Discord bots with `discord.js`.
+A small, security-conscious starter API for controlling one or more Discord bots.
 
 ## Features
 
-- Start and stop configured bots
-- Inspect bot connection status
+- Manage multiple bot identities from environment variables
+- Check bot identity/status through Discord's REST API
 - Send messages to channels
-- Bearer-token API authentication
-- In-memory bot registry for a simple starting point
-
-> Never commit Discord tokens. For production, store tokens in a secret manager and add persistent storage, role-based access control, rate limiting, and audit logging.
+- Protect control endpoints with an API key
+- Keep bot tokens out of source control
 
 ## Quick start
 
+Requirements: Node.js 20+
+
 ```bash
-npm install
 cp .env.example .env
-# Set CONTROL_API_KEY in .env
+# Fill in CONTROL_API_KEY and at least one DISCORD_BOT_*_TOKEN
+npm install
 npm start
 ```
 
-The API listens on `PORT` (default `3000`).
+The server listens on `http://localhost:3000` by default.
 
-## API examples
+### Configure bots
 
-```bash
-# List bots
-curl -H "Authorization: Bearer $CONTROL_API_KEY" http://localhost:3000/bots
+Add variables using the pattern below. The name between `DISCORD_BOT_` and `_TOKEN` becomes the bot ID used by the API:
 
-# Register a bot (token is kept only in memory in this starter)
-curl -X POST http://localhost:3000/bots \\
-  -H "Authorization: Bearer $CONTROL_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{"id":"main","token":"DISCORD_BOT_TOKEN"}'
-
-# Start / stop
-curl -X POST -H "Authorization: Bearer $CONTROL_API_KEY" http://localhost:3000/bots/main/start
-curl -X POST -H "Authorization: Bearer $CONTROL_API_KEY" http://localhost:3000/bots/main/stop
-
-# Send a message
-curl -X POST http://localhost:3000/bots/main/send \\
-  -H "Authorization: Bearer $CONTROL_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{"channelId":"123456789012345678","content":"Hello from the control API"}'
+```env
+DISCORD_BOT_MAIN_TOKEN=your-discord-bot-token
+DISCORD_BOT_MODERATION_TOKEN=another-token
 ```
 
-Use Discord Developer Portal to create bots and enable the required intents. Only grant the permissions each bot actually needs.
+### API examples
+
+```bash
+curl http://localhost:3000/health
+curl -H "x-api-key: change-me" http://localhost:3000/bots
+curl -H "x-api-key: change-me" http://localhost:3000/bots/main/status
+curl -X POST http://localhost:3000/bots/main/channels/123456789012345678/messages \
+  -H "content-type: application/json" \
+  -H "x-api-key: change-me" \
+  -d '{"content":"Hello from the control API"}'
+```
+
+Create the Discord application/bot and invite it with only the permissions it needs. For production, put this API behind HTTPS, use a real identity provider instead of a shared API key, add rate limiting, and restrict allowed channel IDs.
+
+## Important safety notes
+
+- Never commit `.env` or bot tokens.
+- Treat control access as equivalent to bot access.
+- Validate and audit every action before exposing this beyond localhost.
+
+## License
+
+MIT

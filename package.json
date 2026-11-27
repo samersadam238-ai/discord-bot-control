@@ -2,18 +2,10 @@
   "name": "discord-bot-control",
   "version": "1.0.0",
   "private": true,
-  "description": "Authenticated API for controlling Discord bots",
-  "main": "src/index.js",
-  "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "discord.js": "^14.16.3",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.1"
-  }
+  "type": "module",
+  "description": "Secure starter API for controlling Discord bots",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": { "dotenv": "^16.4.7", "express": "^4.21.2" }
 }
